@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Car Advisor",
-  description: "Find the right car for your needs with transparent prices and total cost of ownership.",
+  description: "Find the right car with transparent prices and total cost of ownership.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

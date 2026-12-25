@@ -1,29 +1,9 @@
 import { Suspense } from "react";
-import { supabase } from "../lib/supabase";
-
-type CarRow = {
-  id: number;
-  name: string;
-  body_type: string | null;
-  seats: number | null;
-  image_url: string | null;
-  brands: { name: string } | null;
-  variants: { ex_showroom_price: number; fuel_type: string }[];
-};
+import Link from "next/link";
+import { getCars } from "../lib/cars";
 
 async function CarList() {
-  const { data, error } = await supabase
-    .from("cars")
-    .select(
-      "id, name, body_type, seats, image_url, brands(name), variants(ex_showroom_price, fuel_type)"
-    )
-    .order("name");
-
-  if (error) {
-    return <p className="text-red-600">Error: {error.message}</p>;
-  }
-
-  const cars = (data ?? []) as unknown as CarRow[];
+  const cars = await getCars();
 
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -33,11 +13,19 @@ async function CarList() {
         const fuels = [...new Set(car.variants.map((v) => v.fuel_type))];
 
         return (
-          <div key={car.id} className="rounded-xl border p-5 shadow-sm">
+          <Link
+            key={car.id}
+            href={`/cars/${car.id}`}
+            className="rounded-xl border p-5 shadow-sm transition hover:shadow-md"
+          >
             <div className="mb-3 flex h-32 items-center justify-center rounded bg-gray-100 text-gray-400">
               {car.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={car.image_url} alt={car.name} className="h-full object-contain" />
+                <img
+                  src={car.image_url}
+                  alt={car.name}
+                  className="h-full object-contain"
+                />
               ) : (
                 "No image yet"
               )}
@@ -53,7 +41,7 @@ async function CarList() {
                 <span className="text-xs text-gray-500">(ex-showroom)</span>
               </p>
             )}
-          </div>
+          </Link>
         );
       })}
     </div>
